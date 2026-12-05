@@ -1,21 +1,31 @@
 #!name = 信银理财去广告
-#!desc = 拦截信银理财 App 的广告 SDK 与埋点上报，无需 MitM，只做去广告，不动查持仓、买理财、赎回等业务功能。
+#!desc = v2：拦截广告 SDK 与埋点上报，并用脚本关掉开屏广告。需要 MitM，仅对 app.citic-wealth.com 生效；只改开屏接口，不动查持仓、买理财、赎回等业务功能。
 #!author = Muse
 #!system = iOS,iPadOS
 #!loon_version = 3.0.0
 #!tag = 去广告, 信银理财
 
 # 说明：
-# - 纯规则版，不用 MitM、不用脚本，装上就能用，风险最低。
-# - 依据：信银理财《线上直销平台隐私政策》6.0 版（2026-10-29）
-#   附件二《SDK 目录 1》列出的第三方 SDK。
-# - 能拦住的是广告 SDK 和埋点上报的网络请求；App 首页的产品推荐、
-#   活动横幅是业务接口里直接返回的内容，纯规则拦不掉。
-#   那部分先用 App 自带开关关掉：我的 - 消息通知服务 - 活动及其他。
-# - 刻意没有拦 citic-wealth.com / citicbank.com / hundsun.com 等
-#   业务域名，也没有加 MitM，银行 App 有证书校验，加 MitM 反而
-#   会打不开、更卡。如果某项业务打不开，先把插件关掉再试，
-#   确认是规则误伤再告诉我。
+# - v2 新增：开屏广告去除。抓包找到了开屏接口
+#   GET /appServer/api/startupAd/queryInfo.json，
+#   返回 data.startupAdDisplayFlag = "1" 就展示开屏，
+#   adDisplayTime = 3 对应“跳过 3 秒”。脚本只把这个开关
+#   改成 "0" 并清空图片和链接，其他字段原样保留。
+# - 需要 MitM 才能改这个接口的返回：Loon → 配置 → MitM，
+#   确认已开启并信任了 MitM 证书。[Mitm] 里只写了
+#   app.citic-wealth.com 一个域名。
+# - 风险提示：这是银行 App，可能有证书校验。如果装上后
+#   App 打不开、登录失败、交易报错，马上把这个插件关掉，
+#   再进 App 试一次，确认是插件的问题就告诉我，我再改。
+#   脚本解析失败时会原样放行，不会把业务接口弄坏。
+# - 规则部分（v1）不变：拦广告 SDK 和埋点上报，
+#   不拦 citic-wealth.com / citicbank.com / hundsun.com
+#   等业务域名。首页的产品推荐、活动横幅是业务接口直接
+#   返回的内容，纯规则拦不掉，先用 App 自带开关关掉：
+#   我的 - 消息通知服务 - 活动及其他。
+# - 更新时注意：如果你装了 GitHub源文件自动CDN 插件，
+#   先把它关掉再更新这个插件，更新完再打开，否则可能
+#   拿到缓存的旧版插件文件（51吃瓜那次就是这个原因）。
 
 [Rule]
 # 火山增长营销套件 SDK（含穿山甲 SDK、应用日志 SDK、火山引擎统计 SDK）
@@ -47,3 +57,10 @@ DOMAIN-SUFFIX, dclingcloud.com, REJECT
 # 域名是 wealthplaza.cfhc.citic，拦了可能导致“中信财富广场”
 # 登录、资产视图打不开。只想去广告就别动它。
 # DOMAIN-SUFFIX, wealthplaza.cfhc.citic, REJECT
+
+[Script]
+# 开屏广告接口：只改这一个接口的返回
+http-response ^https://app\.citic-wealth\.com/appServer/api/startupAd/queryInfo\.json requires-body=true, tag=信银理财开屏广告, script-path=https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/CiticWealth-AdBlock.js
+
+[Mitm]
+hostname = app.citic-wealth.com
