@@ -1,9 +1,6 @@
-// 51吃瓜去广告 · Loon 版 v3
-// 只做去广告：去掉首页弹窗、浮标广告、列表广告、底部 banner、文章页顶部横幅、
-// 顶部文字按钮、底部广告、底部图标广告、底部 APP 下载条、文章页“下载app / 福利导航”
-// 两个推广块；不动正文、视频、图片和 18+ 年龄确认，不动本站备用地址和回家的路。
-// 关键：只处理 text/html 响应。图片、视频、CSS、JS 等非 HTML 响应必须原样放过
-// （$done({}) 不带 body），否则图片 / 视频会被改坏、刷不出来。
+// 51吃瓜去广告 · Loon 版 v4（2026-12-06 全部重做）
+// Loon 原生格式：$request / $response.body / $done()。
+// 只做去广告，不动正文、视频、图片和 18+ 年龄确认。
 
 function removeBalancedDiv(html, marker) {
   // 按 <div ...marker...> 定位，再按 <div / </div> 计数，整块删掉，不怕嵌套
@@ -29,10 +26,16 @@ function removeBalancedDiv(html, marker) {
 }
 
 (function () {
+  // --- 第 1 关：只处理网页，图片 / 视频 / CSS / JS / 字体等一律原样放过 ---
+  // 图片走 pic.ksfwni.cn 图床，正文图和广告图共用一个图床，绝不能按域名拦，
+  // 也绝不能改它们的 body，否则图片刷不出来。
+  var url = ($request && $request.url) || '';
+  if (/\.(png|jpe?g|gif|webp|svg|ico|css|js|mjs|mp4|m3u8|ts|woff2?|ttf|otf|mp3|json|xml)(\?|$)/i.test(url)) {
+    $done({});
+    return;
+  }
   var body = $response.body;
   if (!body) { $done({}); return; }
-
-  // 只处理 HTML，非 HTML 原样放过
   var headers = $response.headers || {};
   var ct = headers['Content-Type'] || headers['content-type'] || '';
   if (ct && ct.toLowerCase().indexOf('text/html') === -1) { $done({}); return; }
@@ -50,7 +53,7 @@ function removeBalancedDiv(html, marker) {
   html = html.replace(/<div class="swiper-slide">[\s\S]*?<\/div>/g, '');
   html = removeBalancedDiv(html, 'xqbj-component-adfloat');
 
-  // 3. 首页底部 APP 下载条：“51吃瓜APP内打开”，链到广告落地域
+  // 3. 首页底部 APP 下载条：“51吃瓜APP内打开”
   html = removeBalancedDiv(html, 'class="addbox"');
 
   // 4. 列表广告：首页的 <article> 全是广告，正文不是 article
@@ -65,7 +68,8 @@ function removeBalancedDiv(html, marker) {
   // 7. 文章页底部图标广告（含“热门应用”标题）
   html = html.replace(/<div class="ads-title"[^>]*>[\s\S]*?<\/div>\s*<div class="article-bottom-apps"[^>]*>[\s\S]*?<\/div>/g, '');
 
-  // 8. 文章页推广块：只删“下载app / 福利导航”两个，保留“最新地址 / 备用地址 / 回家的路PDF / 官方TG群”
+  // 8. 文章页推广块：只删“下载app / 福利导航”两个，
+  //    保留“最新地址 / 备用地址 / 回家的路PDF / 官方TG群”
   html = removeBalancedDiv(html, 'class="app-download row-link"');
   html = removeBalancedDiv(html, 'class="navigation-link row-link"');
 

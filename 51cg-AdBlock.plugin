@@ -1,15 +1,20 @@
 #!name = 51吃瓜去广告
-#!desc = 去掉 51吃瓜网（51cg1.com）首页和文章页的广告：首页弹窗、浮标广告、列表广告、底部 banner，文章页顶部横幅、顶部文字按钮、底部广告、底部图标广告。需开启 MitM（51cg1.com）。
-#!author = 小明
+#!desc = 去掉 51吃瓜网（51cg1.com）首页和文章页的广告：首页弹窗、浮标广告、列表广告、底部 banner、底部 APP 下载条，文章页顶部横幅、顶部文字按钮、底部广告、底部图标广告、“下载app / 福利导航”推广块。需开启 MitM（51cg1.com）。
+#!author = 小明（Egern 原版），Muse 重写为 Loon 版
 #!system = iOS,iPadOS
 #!loon_version = 3.0.0
 #!tag = 去广告, 51吃瓜
-#!homepage = https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@ab3c74cb9cc50713bf250160b02b5c72f7ff1d71/51cg-adblock.yaml
+#!homepage = https://github.com/ytu543323-rgb/proxy-rules
 
-# v2（2026-12-06）：原脚本是 Egern 格式，Loon 根本跑不了，所以之前只有域名
-# 拦截在起作用，HTML 广告都没删掉。已重写为 Loon 格式脚本 51cg-adblock.js，
-# 放在本仓库里；另补删首页底部 APP 下载条、整块浮标横幅、文章页“下载app /
-# 福利导航”推广块，补拦 4 个新落地域名。只做去广告，不解锁任何付费内容。
+# v4（2026-12-06，全部重做）：
+# - 脚本按 Loon 原生格式重写：$response.body / $done({body})，$request.url 判断，
+#   只处理网页 HTML，图片、视频、CSS、JS 等一律原样放过。
+# - 关键修复：pic.ksfwni.cn 是正文图片和广告图共用的图床，整域拦截会把所有
+#   正文图片一起拦掉（这就是图片刷不出来的原因），已从拦截列表删掉；
+#   广告图只靠删 HTML 里的广告块来去掉，不靠拦图床。
+# - 只做去广告，不解锁任何付费内容；不动正文、视频、图片和 18+ 年龄确认，
+#   不动本站备用地址（51cge34.com / cg51.com / cgicg16.com / cgicg17.com）
+#   和“回家的路PDF / 官方TG群”。
 # 使用前须在 Loon 里安装并信任 MitM 证书，否则脚本不生效。
 
 [Rule]
@@ -59,15 +64,13 @@ DOMAIN-SUFFIX, mkoirhqbrucluvskyhdytnilfk.com, REJECT
 DOMAIN-SUFFIX, rxcmp1mqex.com, REJECT
 DOMAIN-SUFFIX, pbnvhqiipqfvwrpasipdtinwso.com, REJECT
 DOMAIN-SUFFIX, pn1cw4.com, REJECT
-# 2026-12-06 实测首页/文章页新增的落地域名和广告图床
 DOMAIN-SUFFIX, ltktpixw.cc, REJECT
 DOMAIN-SUFFIX, qiqrhguet.cc, REJECT
 DOMAIN-SUFFIX, tlfsdmmg.cc, REJECT
-DOMAIN-SUFFIX, pic.ksfwni.cn, REJECT
 
 [Script]
 # 响应脚本：在返回前去掉 HTML 里的广告块，不动正文、视频、图片和 18+ 年龄确认
-http-response ^https://51cg1\.com/ script-path=https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/51cg-adblock.js?v=3, requires-body=true, timeout=30, tag=51吃瓜去广告
+http-response ^https://51cg1\.com/ script-path=https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/51cg-adblock.js?v=4, requires-body=true, timeout=30, tag=51吃瓜去广告
 
 [Mitm]
 hostname = 51cg1.com
