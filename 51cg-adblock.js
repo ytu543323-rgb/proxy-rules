@@ -1,9 +1,11 @@
-// 51吃瓜去广告 · Loon 版 v4（2026-12-06 全部重做）
+// 51吃瓜去广告 · Loon 版 v5（2026-12-06 调试版）
 // Loon 原生格式：$request / $response.body / $done()。
 // 只做去广告，不动正文、视频、图片和 18+ 年龄确认。
+// v5 增加 console.log 调试：每次执行都会在脚本日志里输出
+// URL、Content-Type、body 长度、是否含 home-pop-ads-data、处理后长度，
+// 用于确认脚本在真机上到底有没有改到 HTML。
 
 function removeBalancedDiv(html, marker) {
-  // 按 <div ...marker...> 定位，再按 <div / </div> 计数，整块删掉，不怕嵌套
   var start = html.indexOf(marker);
   while (start !== -1) {
     var divStart = html.lastIndexOf('<div', start);
@@ -26,22 +28,33 @@ function removeBalancedDiv(html, marker) {
 }
 
 (function () {
-  // --- 第 1 关：只处理网页，图片 / 视频 / CSS / JS / 字体等一律原样放过 ---
-  // 图片走 pic.ksfwni.cn 图床，正文图和广告图共用一个图床，绝不能按域名拦，
-  // 也绝不能改它们的 body，否则图片刷不出来。
   var url = ($request && $request.url) || '';
+  var body = $response.body;
+  var headers = ($response && $response.headers) || {};
+  var ct = headers['Content-Type'] || headers['content-type'] || '';
+  var ce = headers['Content-Encoding'] || headers['content-encoding'] || '';
+  console.log({
+    v: 5,
+    url: url,
+    contentType: ct,
+    contentEncoding: ce,
+    bodyType: typeof body,
+    bodyLength: body ? body.length : 0,
+    bodyHead: body ? String(body).slice(0, 120) : '',
+    hasPopData: body ? String(body).indexOf('home-pop-ads-data') !== -1 : false
+  });
+
+  // 只处理网页，图片 / 视频 / CSS / JS / 字体等一律原样放过
   if (/\.(png|jpe?g|gif|webp|svg|ico|css|js|mjs|mp4|m3u8|ts|woff2?|ttf|otf|mp3|json|xml)(\?|$)/i.test(url)) {
+    console.log({ v: 5, skip: 'non-html-url' });
     $done({});
     return;
   }
-  var body = $response.body;
-  if (!body) { $done({}); return; }
-  var headers = $response.headers || {};
-  var ct = headers['Content-Type'] || headers['content-type'] || '';
-  if (ct && ct.toLowerCase().indexOf('text/html') === -1) { $done({}); return; }
-  if (body.indexOf('<html') === -1 && body.indexOf('<!DOCTYPE') === -1 && body.indexOf('home-pop-ads-data') === -1) { $done({}); return; }
+  if (!body) { console.log({ v: 5, skip: 'no-body' }); $done({}); return; }
+  if (ct && ct.toLowerCase().indexOf('text/html') === -1) { console.log({ v: 5, skip: 'not-html-ct' }); $done({}); return; }
+  if (String(body).indexOf('<html') === -1 && String(body).indexOf('<!DOCTYPE') === -1 && String(body).indexOf('home-pop-ads-data') === -1) { console.log({ v: 5, skip: 'not-html-body' }); $done({}); return; }
 
-  var html = body;
+  var html = String(body);
 
   // 1. 首页弹窗：把弹窗广告数据清空，弹窗无数据可渲染
   html = html.replace(
@@ -84,5 +97,6 @@ function removeBalancedDiv(html, marker) {
   html = html.replace(/"video_ads_url":"[^"]*"/g, '"video_ads_url":""');
   html = html.replace(/"ads_jump_url":"[^"]*"/g, '"ads_jump_url":""');
 
+  console.log({ v: 5, done: true, inLen: String(body).length, outLen: html.length, popCleared: html.indexOf('home-pop-ads-data">[]') !== -1 });
   $done({ body: html });
 })();
