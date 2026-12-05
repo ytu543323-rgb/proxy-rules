@@ -1,0 +1,69 @@
+#!name = 51吃瓜去广告
+#!desc = 去掉 51吃瓜网（51cg1.com）首页和文章页的广告：首页弹窗、浮标广告、列表广告、底部 banner，文章页顶部横幅、顶部文字按钮、底部广告、底部图标广告。需开启 MitM（51cg1.com）。
+#!author = 小明
+#!system = iOS,iPadOS
+#!loon_version = 3.0.0
+#!tag = 去广告, 51吃瓜
+#!homepage = https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@ab3c74cb9cc50713bf250160b02b5c72f7ff1d71/51cg-adblock.yaml
+
+# 由 Egern 配置 51cg-adblock.yaml 转换而来，原作者：小明
+# 原配置说明：广告嵌在网页 HTML 里，响应脚本在返回前把广告块去掉，
+# 不动正文、视频、图片和 18+ 年龄确认；另拦广告落地域名，防手滑
+# 点进赌博/色情站（落地域名会轮换，主力是脚本按广告标记删，域名拦是兜底）。
+# 只做去广告，不解锁任何付费内容。
+# 使用前须在 Loon 里安装并信任 MitM 证书，否则脚本不生效。
+
+[Rule]
+# 广告落地域名兜底拦截（会轮换，以脚本为主）
+DOMAIN-SUFFIX, rpsjz341.com, REJECT
+DOMAIN-SUFFIX, xuvpt465.com, REJECT
+DOMAIN-SUFFIX, 731.7310087.cc, REJECT
+DOMAIN-SUFFIX, 68275063.com, REJECT
+DOMAIN-SUFFIX, 30165736.com, REJECT
+DOMAIN-SUFFIX, 12061115.com, REJECT
+DOMAIN-SUFFIX, 275x.2750459.cc, REJECT
+DOMAIN-SUFFIX, 72162838.com, REJECT
+DOMAIN-SUFFIX, 651a.3676744.cc, REJECT
+DOMAIN-SUFFIX, am179.zyrcihx.me, REJECT
+DOMAIN-SUFFIX, pk785.b0gkbly.cc, REJECT
+DOMAIN-SUFFIX, ws5787.edxpg29.vip, REJECT
+DOMAIN-SUFFIX, 391a.3910213.cc, REJECT
+DOMAIN-SUFFIX, er3223.d97l00o.vip, REJECT
+DOMAIN-SUFFIX, yjkhjgcfdsghgh8yr9tb.qpwoeirutylaksj.cc, REJECT
+DOMAIN-SUFFIX, bjf51uer.ysdmkni.cn, REJECT
+DOMAIN-SUFFIX, zc74gs.com, REJECT
+DOMAIN-SUFFIX, rxdyvyla.com, REJECT
+DOMAIN-SUFFIX, gaosthkky.com, REJECT
+DOMAIN-SUFFIX, rrfizawe.cc, REJECT
+DOMAIN-SUFFIX, 51luoliao32.com, REJECT
+DOMAIN-SUFFIX, nuwuoxnwk.com, REJECT
+DOMAIN-SUFFIX, rsndghkrvrhybiswwqpmxjixni.com, REJECT
+DOMAIN-SUFFIX, avongdnim.cc, REJECT
+DOMAIN-SUFFIX, 51av31.com, REJECT
+DOMAIN-SUFFIX, ccgzflsmelqphqqqqjeryytevh.com, REJECT
+DOMAIN-SUFFIX, lanmeijsv.top, REJECT
+DOMAIN-SUFFIX, 7u9kwd.com, REJECT
+DOMAIN-SUFFIX, pk186r6m.com, REJECT
+DOMAIN-SUFFIX, avmftran.cc, REJECT
+DOMAIN-SUFFIX, lfkgskrf.cc, REJECT
+DOMAIN-SUFFIX, 7isz4r.com, REJECT
+DOMAIN-SUFFIX, qqjdrlvd.cc, REJECT
+DOMAIN-SUFFIX, lkmvxv.cn, REJECT
+DOMAIN-SUFFIX, xydlcllvk.cc, REJECT
+DOMAIN-SUFFIX, rtkygbdmaeckammjhauiujfloh.com, REJECT
+DOMAIN-SUFFIX, duhgkvivguvfgvrwwmrmotvilm.com, REJECT
+DOMAIN-SUFFIX, hgdja12.com, REJECT
+DOMAIN-SUFFIX, hgguaju.cn, REJECT
+DOMAIN-SUFFIX, adiaviphprbplntkyptulbcgmf.com, REJECT
+DOMAIN-SUFFIX, iieglsxu.cc, REJECT
+DOMAIN-SUFFIX, mkoirhqbrucluvskyhdytnilfk.com, REJECT
+DOMAIN-SUFFIX, rxcmp1mqex.com, REJECT
+DOMAIN-SUFFIX, pbnvhqiipqfvwrpasipdtinwso.com, REJECT
+DOMAIN-SUFFIX, pn1cw4.com, REJECT
+
+[Script]
+# 响应脚本：在返回前去掉 HTML 里的广告块，不动正文、视频、图片和 18+ 年龄确认
+http-response ^https://51cg1\.com/ script-path=https://cdn.jsdelivr.net/gh/LM-HK/egern-widgets@26c90548ba2bf89d8afe10a84cae405ee801029f/51cg-adblock.js, requires-body=true, timeout=30, tag=51吃瓜去广告
+
+[Mitm]
+hostname = 51cg1.com

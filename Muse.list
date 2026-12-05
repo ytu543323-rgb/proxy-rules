@@ -1,0 +1,14 @@
+# Muse (Meta AI) Loon 分流规则
+# 适用：muse.ai / Meta AI，用美国节点访问
+# 用法：Loon -> 配置 -> 远程规则 -> + -> 粘贴 raw 链接导入
+# 策略选：美国手动节点，放到 AI 规则上面；同时把原来那条 Muse.lsr 禁用，避免它走默认代理跳到香港节点
+DOMAIN-SUFFIX,muse.ai
+DOMAIN-SUFFIX,meta.ai
+DOMAIN-SUFFIX,meta.com
+DOMAIN-SUFFIX,metaaivm.com
+DOMAIN-SUFFIX,metaaiusercontent.com
+DOMAIN-SUFFIX,facebook.com
+DOMAIN-SUFFIX,fbcdn.net
+DOMAIN-SUFFIX,cdninstagram.com
+DOMAIN-SUFFIX,instagram.com
+DOMAIN-KEYWORD,muse-spark
