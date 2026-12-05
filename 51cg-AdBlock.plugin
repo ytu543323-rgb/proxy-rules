@@ -67,7 +67,7 @@ DOMAIN-SUFFIX, pic.ksfwni.cn, REJECT
 
 [Script]
 # 响应脚本：在返回前去掉 HTML 里的广告块，不动正文、视频、图片和 18+ 年龄确认
-http-response ^https://51cg1\.com/ script-path=https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/51cg-adblock.js, requires-body=true, timeout=30, tag=51吃瓜去广告
+http-response ^https://51cg1\.com/ script-path=https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/51cg-adblock.js?v=3, requires-body=true, timeout=30, tag=51吃瓜去广告
 
 [Mitm]
 hostname = 51cg1.com
