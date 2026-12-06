@@ -1,0 +1,26 @@
+#!name = 一点万象自动签到
+#!desc = 一点万象 App 自动签到：先打开 App 进签到页抓一次参数（token），之后每天 00:01 自动签到领积分。用你自己的账号和 token，只替你点一下每天本来就要手动点的签到。
+#!author = 怎么肥事（原脚本），Muse 转 Loon 格式
+#!system = iOS,iPadOS
+#!loon_version = 3.0.0
+#!tag = 签到, 一点万象
+
+# 说明：
+# - 由 Quantumult X 的 rewrite + task_local 转成 Loon 插件格式，
+#   脚本本身不用改，它本来就同时支持 QX / Loon / Surge。
+# - 两件事：① http-request 抓参数：打开一点万象 App、进签到页，
+#   脚本从请求里把 token 等参数存下来；② cron 每天 00:01 自动
+#   调签到接口，签到结果会用通知告诉你。
+# - 需要 MitM：只对 app.mixcapp.com 一个域名。
+#   Loon → 配置 → MitM，确认已开启并信任了 MitM 证书。
+# - 先用步骤：导入插件 → 打开一点万象 App → 进签到页，看到
+#   “参数已捕获”通知 → 之后每天 00:01 自动签到。
+#   如果通知说“登录态失效”，就再打开 App 进一次签到页刷新参数。
+# - 脚本地址直接用的原作者 GitHub raw 链接，没有另外存一份。
+
+[Script]
+http-request ^https?://app\.mixcapp\.com/mixc/gateway requires-body=true, tag=一点万象签到-抓参数, script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/mixc_signin.js
+cron "1 0 * * *" script-path=https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/mixc_signin.js, tag=一点万象签到
+
+[Mitm]
+hostname = app.mixcapp.com
