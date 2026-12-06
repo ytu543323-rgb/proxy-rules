@@ -1,17 +1,19 @@
 #!name = 一点万象自动签到
-#!desc = v2：加了“自动签到”开关。先打开 App 进签到页抓一次参数（token），之后每天 00:01 自动签到领积分。用你自己的账号和 token，只替你点一下每天本来就要手动点的签到。
+#!desc = v3：加了两个开关——“自动签到”和“抓取参数”。先打开 App 进签到页抓一次参数（token），之后每天 00:01 自动签到领积分。用你自己的账号和 token，只替你点一下每天本来就要手动点的签到。
 #!author = 怎么肥事（原脚本），Muse 转 Loon 格式
 #!system = iOS,iPadOS
 #!loon_version = 3.5.1(983)
 #!tag = 签到, 一点万象
 
 # 说明：
-# - v2 新增 [Argument] 开关：插件详情页里会出现一个“自动签到”
-#   开关（默认开）。关掉后，每天 00:01 的自动签到就停了，
-#   抓参数的请求脚本还留着，想恢复随时再打开，不用重装插件。
+# - v3 新增第二个开关“抓取参数”：插件详情页里现在有两个开关，
+#   “自动签到”管每天 00:01 的定时签到，“抓取参数”管打开 App
+#   进签到页时抓 token。两个都可以单独开、单独关。
+#   比如参数已经抓好了，不想再被抓，就把“抓取参数”关掉；
+#   想停几天自动签到，就把“自动签到”关掉。
 # - 开关用的是 Loon 3.5.1(983) 起的新版 Script 语法
-#   （enable=${autoSignin}），Loon 版本太旧会不认，请先把
-#   Loon 更新到最新版再导入。
+#   （enable=${autoSignin} / enable=${capture}），Loon 版本太旧
+#   会不认，请先把 Loon 更新到最新版再导入。
 # - 由 Quantumult X 的 rewrite + task_local 转成 Loon 插件格式，
 #   脚本本身不用改，它本来就同时支持 QX / Loon / Surge。
 # - 需要 MitM：只对 app.mixcapp.com 一个域名。
@@ -23,9 +25,10 @@
 
 [Argument]
 autoSignin = switch,true,type=boolean,tag=自动签到,desc=关掉后不再每天自动签到，抓参数仍可用，随时可以再打开
+capture = switch,true,type=boolean,tag=抓取参数,desc=关掉后打开 App 进签到页不再抓参数，定时签到仍可用
 
 [Script]
-request if ${url} ~= /^https?:\/\/app\.mixcapp\.com\/mixc\/gateway/ then script("https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/mixc_signin.js") with requires_body=true, tag="一点万象签到-抓参数"
+request if ${url} ~= /^https?:\/\/app\.mixcapp\.com\/mixc\/gateway/ then script("https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/mixc_signin.js") with enable=${capture}, requires_body=true, tag="一点万象签到-抓参数"
 cron "1 0 * * *" then script("https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/mixc_signin.js") with enable=${autoSignin}, timeout=300, tag="一点万象签到"
 
 [Mitm]
