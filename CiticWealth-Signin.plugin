@@ -1,23 +1,27 @@
 #!name = 信银理财自动签到
-#!desc = v1：每天 00:05 自动签到领积分。先打开 App 进积分签到页抓一次参数（user_id、event_id、Cookie），之后每天自动调签到接口，看 todayValue 判断是否签上并通知你。用你自己的账号和登录态，只替你点一下每天本来就要手动点的签到。
+#!desc = v2：每天 00:05 自动签到领积分。先打开 App 进积分签到页抓一次参数（user_id、event_id、page_id、Cookie、appclienttoken），之后每天自动调真正的签到接口 POST /signEvent/sign，签完再调 GET initThisFrequency 核对，签上了报成功，没签上通知你手动点一下。用你自己的账号和登录态，只替你点一下每天本来就要手动点的签到。
 #!author = Muse（接口来自用户抓包）
 #!system = iOS,iPadOS
 #!loon_version = 3.5.1(983)
 #!tag = 签到, 信银理财
 
 # 说明：
-# - 签到接口来自用户 2026-12-06 17:26 的抓包：
-#   GET https://wechat.citic-wealth.com/cms.marketing/api/signEvent/initThisFrequency
-#       ?event_id=...&page_flag=xywx_wzsy&user_id=...
-#   抓包里没有单独的“点签到”请求，打开签到页调这个接口即完成
-#   当天的签到状态查询/登记。定时任务直接调同一个接口，
-#   再根据返回的 todayValue（"1" = 已签到）判断结果。
-# - 2026-12-06 的实测：todayValue="1"，连续签到 1 天，当天 +5 积分，
-#   上一条签到记录是 2026-12-06 00:56:08。
-# - 风险提示：这个接口是否“调用即签到”，只能明天早上实测验证。
-#   脚本每天 00:05 运行，如果 todayValue 还是 "0"，会发通知提醒
-#   你手动点一下，不会让你白白丢一天。event_id 是签到活动的编号，
-#   换活动周期可能变，每次打开签到页都会自动重新抓最新的。
+# - 真正的签到接口来自用户 2026-12-08 00:01 的抓包：
+#   POST https://wechat.citic-wealth.com/cms.marketing/api/signEvent/sign
+#   body: {"event_id":"...","page_id":"1416001374227402753","user_id":"..."}
+#   返回 {"code":"0000","msg":"签到成功","data":{"isSign":"true","prizeValue":"10积分",...}}
+#   当天手动点签后 +10 积分，第 3 天，连续签到 3 天。
+# - v1 只调了 GET initThisFrequency，那个接口是只读的（只查状态，
+#   签到前 todayValue="3"，签到后 todayValue="1"），所以 v1 只能
+#   在签到前报“今天还没签上”，不能真的签上。
+# - 签名问题：App 的每个请求都带 x-api-request-signature（64 位 hex），
+#   简单拼接算不出，应该是带密钥的 HMAC，抓包里没有 JS，算不出算法。
+#   v1 的 GET 不带签名也能返回 200，所以 v2 的 POST 先不带签名直接发，
+#   带上现算的 timestamp、随机 nonce、channel、appclienttoken 和 Cookie。
+#   如果服务端强制验签，POST 会失败，脚本会再调 GET 核对一次，
+#   没签上就通知你手动点一下，不会丢一天。
+# - page_id 从积分页 initInfo 的响应里抓（data.pageInfo.id），
+#   也留了一个默认值，万一没抓到也能用。
 # - 抓参数的请求脚本和定时签到各有一个开关，可以单独开、单独关。
 # - 开关用的是 Loon 3.5.1(983) 起的新版 Script 语法
 #   （enable=${autoSignin} / enable=${capture}），Loon 版本太旧
@@ -29,6 +33,7 @@ capture = switch,true,type=boolean,tag=抓取参数,desc=关掉后打开 App 进
 
 [Script]
 request if ${url} ~= /^https?:\/\/wechat\.citic-wealth\.com\/cms\.marketing\/api\/signEvent\/initThisFrequency/ then script("https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/CiticWealth-Signin.js") with enable=${capture}, requires_body=true, tag="信银理财签到-抓参数"
+response if ${url} ~= /^https?:\/\/wechat\.citic-wealth\.com\/cms\.marketing\/api\/integral\/marketing\/initInfo/ then script("https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/CiticWealth-Signin.js") with enable=${capture}, requires_body=true, tag="信银理财签到-抓page_id"
 cron "5 0 * * *" then script("https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/CiticWealth-Signin.js") with enable=${autoSignin}, timeout=300, tag="信银理财签到"
 
 [Mitm]

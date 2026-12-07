@@ -1,17 +1,29 @@
-// 信银理财自动签到脚本（Loon / QX / Surge 通用）
-// 来源：用户 2026-12-06 17:26 抓包（109_1796549150337.har）
-// 签到在积分页的 webview 里完成，接口是：
-//   GET https://wechat.citic-wealth.com/cms.marketing/api/signEvent/initThisFrequency
-//       ?event_id=...&page_flag=xywx_wzsy&user_id=...
-// 返回 data.todayValue = "1" 表示当天已签到，continuousSignDay 是
-// 连续签到天数，todayPrize.integralManage.faceValue 是当天积分。
-// 抓包里没有单独的“点签到”请求：打开签到页调这个接口即完成
-// 当天的签到状态查询/登记，所以定时任务直接调同一个接口，
-// 再根据 todayValue 判断是否签上，并用通知告诉你结果。
-// 如果哪天 todayValue 还是 "0"，脚本会通知你手动点一下，
-// 不会让你白白丢一天。
+// 信银理财自动签到脚本 v2（Loon / QX / Surge 通用）
+// 来源：用户 2026-12-08 00:01 抓包（114_1796659242188.har，134 条）
+// 终于抓到了真正的点签到请求：
+//   POST https://wechat.citic-wealth.com/cms.marketing/api/signEvent/sign
+//   body: {"event_id":"1438845907141984258","page_id":"1416001374227402753","user_id":"202211050444474960082"}
+//   返回 {"code":"0000","msg":"签到成功","data":{"isAward":"true","prizeValue":"10积分","isSign":"true",...}}
+// 当天手动点签后，积分记录 INTEGRAL2026120800010002878ADD，+10 积分，第 3 天，连续签到 3 天。
+// v1 只调了 GET initThisFrequency，那个接口是只读的（只查状态不签到），
+// 所以 v1 只能在签到前报“今天还没签上”，不能真的签上。
+// todayValue 的含义（以 2026-12-08 实测为准）：
+//   签到前 todayValue = "3"，签到后 todayValue = "1"；
+//   resultList 里当天那条的 value 同样是签前 "3"、签后 "1"。
+//   所以 todayValue == "1" = 已签到，"3" = 还没签。
+// 签名问题：App 的每个请求都带 x-api-request-signature /
+// x-api-request-timestamp / x-api-request-nonce（64 位 hex，
+// 像 SHA256，但简单拼接 timestamp+nonce+body 算不出这个值，
+// 应该是带密钥的 HMAC，抓包里没有 JS，算不出算法）。
+// v1 的 GET 不带签名也能返回 200，说明这个接口不强制验签，
+// 所以 v2 的 POST 先不带签名直接发，带上现算的 timestamp 和
+// 随机 nonce、channel、appclienttoken 和 Cookie（JSESSIONID）。
+// 如果服务端其实强制验签，POST 会失败，脚本会立刻再调一次
+// GET initThisFrequency 核对，签上了就报成功，没签上就通知
+// 你手动点一下，不会丢一天，明天再看失败原因改。
 
 const STORE_KEY = "citic_signin_params";
+const DEFAULT_PAGE_ID = "1416001374227402753";
 
 const $env = (function () {
   const isLoon = typeof $loon !== "undefined";
@@ -55,6 +67,37 @@ function getQuery(url, key) {
   return m ? decodeURIComponent(m[1]) : "";
 }
 
+function getHeader(headers, name) {
+  if (!headers) return "";
+  const lower = name.toLowerCase();
+  for (const k in headers) {
+    if (k.toLowerCase() === lower) return headers[k];
+  }
+  return "";
+}
+
+function randomNonce() {
+  const chars = "0123456789abcdef";
+  let s = "";
+  for (let i = 0; i < 32; i++) s += chars[Math.floor(Math.random() * 16)];
+  return s;
+}
+
+function baseHeaders(cfg) {
+  const h = {
+    "Origin": "https://www.citic-wealth.com",
+    "Referer": "https://www.citic-wealth.com/",
+    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+    "Accept": "application/json, text/plain, */*",
+    "channel": "h5_trade_service",
+    "x-api-request-timestamp": String(Date.now()),
+    "x-api-request-nonce": randomNonce()
+  };
+  if (cfg.appclienttoken) h["appclienttoken"] = cfg.appclienttoken;
+  if (cfg.cookie) h["Cookie"] = cfg.cookie;
+  return h;
+}
+
 function httpGet(url, headers, cb) {
   if ($env.isQX) {
     $task.fetch({ url: url, method: "GET", headers: headers }).then(
@@ -69,29 +112,78 @@ function httpGet(url, headers, cb) {
   }
 }
 
-// 打开签到页时，从 initThisFrequency 请求里抓参数
+function httpPost(url, headers, body, cb) {
+  if ($env.isQX) {
+    $task.fetch({ url: url, method: "POST", headers: headers, body: body }).then(
+      function (resp) { cb(null, resp.body); },
+      function (err) { cb(err && (err.error || JSON.stringify(err)) || "fetch error", null); }
+    );
+  } else {
+    $httpClient.post({ url: url, headers: headers, body: body }, function (err, resp, data) {
+      if (err) cb(typeof err === "string" ? err : JSON.stringify(err), null);
+      else cb(null, data);
+    });
+  }
+}
+
+// 打开签到页 / 积分页时抓参数
 function doCapture() {
   const url = $request.url || "";
+
+  // 积分页 initInfo 的响应里带 page_id（data.pageInfo.id），签到 POST 要用
+  if (typeof $response !== "undefined" && $response && $response.body && url.indexOf("/integral/marketing/initInfo") >= 0) {
+    try {
+      const r = JSON.parse($response.body);
+      const pid = r && r.data && r.data.pageInfo && r.data.pageInfo.id;
+      if (pid) {
+        const cfg = readStore() || {};
+        cfg.page_id = String(pid);
+        writeStore(cfg);
+      }
+    } catch (e) { /* 解析失败就放过，不改响应 */ }
+    passthrough();
+    return;
+  }
+
   if (url.indexOf("/signEvent/initThisFrequency") < 0) { passthrough(); return; }
 
   const headers = $request.headers || {};
-  const cookie = headers.Cookie || headers.cookie || "";
+  const cookie = getHeader(headers, "Cookie");
+  const appclienttoken = getHeader(headers, "appclienttoken");
+  const prev = readStore() || {};
   const saved = {
-    event_id: getQuery(url, "event_id"),
-    user_id: getQuery(url, "user_id"),
-    page_flag: getQuery(url, "page_flag") || "xywx_wzsy",
-    cookie: cookie
+    event_id: getQuery(url, "event_id") || prev.event_id || "",
+    user_id: getQuery(url, "user_id") || prev.user_id || "",
+    page_flag: getQuery(url, "page_flag") || prev.page_flag || "xywx_wzsy",
+    page_id: prev.page_id || DEFAULT_PAGE_ID,
+    cookie: cookie || prev.cookie || "",
+    appclienttoken: appclienttoken || prev.appclienttoken || ""
   };
   if (!saved.event_id || !saved.user_id) { passthrough(); return; }
 
-  const prev = readStore();
-  const changed = !prev || prev.event_id !== saved.event_id || prev.user_id !== saved.user_id;
+  const changed = !prev.event_id || prev.event_id !== saved.event_id || prev.user_id !== saved.user_id;
   writeStore(saved);
   notify("信银理财签到", changed ? "参数已更新 ✅" : "参数已捕获 ✅", "签到活动已保存，可定时签到");
   passthrough();
 }
 
-// 定时签到：调同一个接口，看 todayValue 是否为 1
+// GET initThisFrequency 核对当天到底签没签上
+// todayValue "1" = 已签，"3" = 还没签（2026-12-08 实测）
+function checkStatus(cfg, cb) {
+  const url = "https://wechat.citic-wealth.com/cms.marketing/api/signEvent/initThisFrequency"
+    + "?event_id=" + encodeURIComponent(cfg.event_id)
+    + "&page_flag=" + encodeURIComponent(cfg.page_flag || "xywx_wzsy")
+    + "&user_id=" + encodeURIComponent(cfg.user_id);
+  httpGet(url, baseHeaders(cfg), function (err, body) {
+    if (err) { cb(err, null); return; }
+    let r = null;
+    try { r = JSON.parse(body); } catch (e) { cb("解析失败", null); return; }
+    if (!r || r.code !== "0000" || !r.data) { cb((r && r.msg) || ("code=" + (r && r.code)), null); return; }
+    cb(null, r.data);
+  });
+}
+
+// 定时签到：先 POST 真正的签到接口，再 GET 核对
 function doSign() {
   const cfg = readStore();
   if (!cfg || !cfg.user_id || !cfg.event_id) {
@@ -100,45 +192,54 @@ function doSign() {
     return;
   }
 
-  const url = "https://wechat.citic-wealth.com/cms.marketing/api/signEvent/initThisFrequency"
-    + "?event_id=" + encodeURIComponent(cfg.event_id)
-    + "&page_flag=" + encodeURIComponent(cfg.page_flag || "xywx_wzsy")
-    + "&user_id=" + encodeURIComponent(cfg.user_id);
+  const body = JSON.stringify({
+    event_id: cfg.event_id,
+    page_id: cfg.page_id || DEFAULT_PAGE_ID,
+    user_id: cfg.user_id
+  });
+  const headers = baseHeaders(cfg);
+  headers["Content-Type"] = "application/json";
 
-  const headers = {
-    "Origin": "https://www.citic-wealth.com",
-    "Referer": "https://www.citic-wealth.com/",
-    "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
-    "Accept": "application/json, text/plain, */*"
-  };
-  if (cfg.cookie) headers["Cookie"] = cfg.cookie;
+  httpPost("https://wechat.citic-wealth.com/cms.marketing/api/signEvent/sign", headers, body, function (err, respBody) {
+    if (err) {
+      // POST 没发出去，用 GET 核对一下到底签没签上
+      checkStatus(cfg, function (cerr, data) {
+        if (!cerr && data && (data.todayValue === "1" || data.todayValue === 1)) {
+          notify("信银理财签到", "签到成功 🎉", "连续签到 " + (data.continuousSignDay || "") + " 天");
+        } else {
+          notify("信银理财签到", "今天还没签上 ⚠️", "签到请求异常，请打开 App 手动点一下签到");
+        }
+        finish();
+      });
+      return;
+    }
 
-  httpGet(url, headers, function (err, body) {
-    if (err) { notify("信银理财签到", "请求异常 ❌", "" + err); finish(); return; }
     let r = null;
-    try { r = JSON.parse(body); } catch (e) { notify("信银理财签到", "解析失败 ❌", (body || "").slice(0, 100)); finish(); return; }
-
-    if (!r || r.code !== "0000" || !r.data) {
-      const msg = (r && r.msg) || "";
-      if (msg.indexOf("登录") >= 0 || msg.indexOf("过期") >= 0 || msg.indexOf("失效") >= 0) {
-        notify("信银理财签到", "登录态失效 ❌", "请重新打开 App 进签到页刷新参数");
-      } else {
-        notify("信银理财签到", "签到失败 ❌", "code=" + (r && r.code) + " " + msg);
-      }
+    try { r = JSON.parse(respBody); } catch (e) {
+      notify("信银理财签到", "签到结果不明 ⚠️", "请打开 App 看一下今天签上了没有");
       finish();
       return;
     }
 
-    const d = r.data;
-    const days = d.continuousSignDay != null ? d.continuousSignDay : "";
-    const prize = (d.todayPrize && d.todayPrize.integralManage && d.todayPrize.integralManage.faceValue) || "";
-    if (d.todayValue === "1" || d.todayValue === 1) {
-      notify("信银理财签到", "签到成功 🎉", "连续签到 " + days + " 天 · 今日 +" + prize + " 积分");
-    } else {
-      // 接口没把今天签上，提醒你手动点一下，别丢了今天
-      notify("信银理财签到", "今天还没签上 ⚠️", "请打开 App 手动点一下签到");
+    if (r && r.code === "0000" && r.data && (r.data.isSign === true || r.data.isSign === "true")) {
+      notify("信银理财签到", "签到成功 🎉", "今日 +" + (r.data.prizeValue || "") + (r.data.thisWeekContinuous ? " · 本周连续 " + r.data.thisWeekContinuous + " 天" : ""));
+      finish();
+      return;
     }
-    finish();
+
+    // POST 返回的不是成功：可能是已签过，也可能是签名被拒，
+    // 用 GET 核对一次再下结论
+    const failMsg = (r && r.msg) || ("code=" + (r && r.code));
+    checkStatus(cfg, function (cerr, data) {
+      if (!cerr && data && (data.todayValue === "1" || data.todayValue === 1)) {
+        notify("信银理财签到", "签到成功 🎉", "连续签到 " + (data.continuousSignDay || "") + " 天");
+      } else if (failMsg.indexOf("登录") >= 0 || failMsg.indexOf("过期") >= 0 || failMsg.indexOf("失效") >= 0) {
+        notify("信银理财签到", "登录态失效 ❌", "请重新打开 App 进签到页刷新参数");
+      } else {
+        notify("信银理财签到", "今天还没签上 ⚠️", "请打开 App 手动点一下签到（" + String(failMsg).slice(0, 40) + "）");
+      }
+      finish();
+    });
   });
 }
 
