@@ -1,5 +1,5 @@
 #!name = 信银理财自动签到
-#!desc = v2：每天 00:05 自动签到领积分。先打开 App 进积分签到页抓一次参数（user_id、event_id、page_id、Cookie、appclienttoken），之后每天自动调真正的签到接口 POST /signEvent/sign，签完再调 GET initThisFrequency 核对，签上了报成功，没签上通知你手动点一下。用你自己的账号和登录态，只替你点一下每天本来就要手动点的签到。
+#!desc = v3：每天 00:05 自动签到领积分。先打开 App 进积分签到页抓一次参数（user_id、event_id、page_id、Cookie、appclienttoken），之后每天自动调真正的签到接口 POST /signEvent/sign，签完再调 GET initThisFrequency 核对，签上了报成功，没签上通知你手动点一下。v3 把抓取范围加宽到 wechat.citic-wealth.com 下的所有请求，打开积分页时任何一个接口都能刷新凭证，凭证没变时不弹通知。用你自己的账号和登录态，只替你点一下每天本来就要手动点的签到。
 #!author = Muse（接口来自用户抓包）
 #!system = iOS,iPadOS
 #!loon_version = 3.5.1(983)
@@ -22,6 +22,15 @@
 #   没签上就通知你手动点一下，不会丢一天。
 # - page_id 从积分页 initInfo 的响应里抓（data.pageInfo.id），
 #   也留了一个默认值，万一没抓到也能用。
+# - v3（2026-12-09）：抓取范围从只认 initThisFrequency 加宽到
+#   wechat.citic-wealth.com 下的所有请求，打开积分页时 banner /
+#   initInfo / getUserInfo 等任何一个接口都能刷新 Cookie。
+#   凭证没变时脚本不弹通知，免得打开一次积分页刷屏。
+#   注意：不要从 app.citic-wealth.com 抓，那边的 JSESSIONID 是
+#   另一个会话、22 秒内换了 8 次，抓回来会把签到用的覆盖错。
+#   2026-12-09 00:01/00:05 两次实测都报“登录态失效”，存的
+#   JSESSIONID（2026-12-06 抓的）已过期；无签名 POST 是否被
+#   接受仍未验证，要等凭证新鲜了再看下一次 00:05 的通知。
 # - 抓参数的请求脚本和定时签到各有一个开关，可以单独开、单独关。
 # - 开关用的是 Loon 3.5.1(983) 起的新版 Script 语法
 #   （enable=${autoSignin} / enable=${capture}），Loon 版本太旧
@@ -32,7 +41,7 @@ autoSignin = switch,true,type=boolean,tag=自动签到,desc=关掉后不再每�
 capture = switch,true,type=boolean,tag=抓取参数,desc=关掉后打开 App 进签到页不再抓参数，定时签到仍可用
 
 [Script]
-request if ${url} ~= /^https?:\/\/wechat\.citic-wealth\.com\/cms\.marketing\/api\/signEvent\/initThisFrequency/ then script("https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/CiticWealth-Signin.js") with enable=${capture}, requires_body=true, tag="信银理财签到-抓参数"
+request if ${url} ~= /^https?:\/\/wechat\.citic-wealth\.com\// then script("https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/CiticWealth-Signin.js") with enable=${capture}, requires_body=true, tag="信银理财签到-抓参数"
 response if ${url} ~= /^https?:\/\/wechat\.citic-wealth\.com\/cms\.marketing\/api\/integral\/marketing\/initInfo/ then script("https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/CiticWealth-Signin.js") with enable=${capture}, requires_body=true, tag="信银理财签到-抓page_id"
 cron "5 0 * * *" then script("https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/CiticWealth-Signin.js") with enable=${autoSignin}, timeout=300, tag="信银理财签到"
 

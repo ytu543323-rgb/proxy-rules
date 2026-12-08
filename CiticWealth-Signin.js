@@ -1,4 +1,13 @@
-// 信银理财自动签到脚本 v2（Loon / QX / Surge 通用）
+// 信银理财自动签到脚本 v3（Loon / QX / Surge 通用）
+// v3（2026-12-09）：抓取范围加宽到 wechat.citic-wealth.com 下的所有请求。
+// 2026-12-09 00:01/00:05 两次实测都报“登录态失效”，存的 JSESSIONID
+// （2026-12-06 抓的）已过期。对着 2026-12-08 的抓包核对过：
+// wechat 域的 JSESSIONID 在一次打开里是稳定的，签到 POST 用的就是它；
+// 而 app.citic-wealth.com 的 JSESSIONID 是另一个会话，22 秒内换了
+// 8 次，抓回来会把签到用的覆盖错，所以 v3 只认 wechat 域，不碰主站。
+// 积分页一打开会连发 banner/initInfo/getUserInfo 等多个请求，v3 在
+// 其中任何一个上都能刷新凭证，不用再等 initThisFrequency 触发；
+// 凭证没变时不弹通知，免得打开一次积分页刷屏。
 // 来源：用户 2026-12-08 00:01 抓包（114_1796659242188.har，134 条）
 // 终于抓到了真正的点签到请求：
 //   POST https://wechat.citic-wealth.com/cms.marketing/api/signEvent/sign
@@ -126,9 +135,13 @@ function httpPost(url, headers, body, cb) {
   }
 }
 
-// 打开签到页 / 积分页时抓参数
+// 抓参数：v3 加宽到 wechat.citic-wealth.com 下的所有请求
+// 注意：不要从 app.citic-wealth.com 抓，那边的 JSESSIONID 是
+// 另一个会话、22 秒内就换了 8 次，抓回来会把签到用的覆盖错，
+// 所以这里只认 wechat.citic-wealth.com。
 function doCapture() {
   const url = $request.url || "";
+  if (url.indexOf("wechat.citic-wealth.com") < 0) { passthrough(); return; }
 
   // 积分页 initInfo 的响应里带 page_id（data.pageInfo.id），签到 POST 要用
   if (typeof $response !== "undefined" && $response && $response.body && url.indexOf("/integral/marketing/initInfo") >= 0) {
@@ -145,25 +158,32 @@ function doCapture() {
     return;
   }
 
-  if (url.indexOf("/signEvent/initThisFrequency") < 0) { passthrough(); return; }
-
+  const isSignStatus = url.indexOf("/signEvent/initThisFrequency") >= 0;
   const headers = $request.headers || {};
   const cookie = getHeader(headers, "Cookie");
   const appclienttoken = getHeader(headers, "appclienttoken");
   const prev = readStore() || {};
   const saved = {
-    event_id: getQuery(url, "event_id") || prev.event_id || "",
-    user_id: getQuery(url, "user_id") || prev.user_id || "",
-    page_flag: getQuery(url, "page_flag") || prev.page_flag || "xywx_wzsy",
+    event_id: (isSignStatus ? getQuery(url, "event_id") : "") || prev.event_id || "",
+    user_id: (isSignStatus ? getQuery(url, "user_id") : "") || prev.user_id || "",
+    page_flag: (isSignStatus ? getQuery(url, "page_flag") : "") || prev.page_flag || "xywx_wzsy",
     page_id: prev.page_id || DEFAULT_PAGE_ID,
     cookie: cookie || prev.cookie || "",
     appclienttoken: appclienttoken || prev.appclienttoken || ""
   };
-  if (!saved.event_id || !saved.user_id) { passthrough(); return; }
+  // 只有签到状态接口能给 event_id/user_id；其他接口只刷新凭证，
+  // 没带新凭证又不是签到状态接口就直接放过
+  if (!cookie && !appclienttoken && !isSignStatus) { passthrough(); return; }
+  if (isSignStatus && !saved.event_id) { passthrough(); return; }
 
-  const changed = !prev.event_id || prev.event_id !== saved.event_id || prev.user_id !== saved.user_id;
+  const changed = !prev.cookie || prev.cookie !== saved.cookie
+    || prev.appclienttoken !== saved.appclienttoken
+    || prev.event_id !== saved.event_id || prev.user_id !== saved.user_id;
   writeStore(saved);
-  notify("信银理财签到", changed ? "参数已更新 ✅" : "参数已捕获 ✅", "签到活动已保存，可定时签到");
+  // 只有真变了才通知，不然打开一次积分页、banner 连发几个请求会刷屏
+  if (changed) {
+    notify("信银理财签到", prev.event_id ? "参数已更新 ✅" : "参数已捕获 ✅", "签到活动已保存，可定时签到");
+  }
   passthrough();
 }
 
