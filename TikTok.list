@@ -1,0 +1,15 @@
+# TikTok 分流 · Quantumult X
+# 用法：Quantumult X -> 分流 -> 引用 -> 粘贴本文件 raw 链接，策略选你的代理策略组
+# 说明：文件里策略名 TikTok 只是默认，导入时可改成你自己的策略组
+# 注意：没放 snssdk.com，它和国内抖音共用，放进来会把抖音也带去代理
+# 提示：TikTok 对地区敏感，建议走新加坡/美国等节点，别走香港
+HOST-SUFFIX,tiktok.com,TikTok
+HOST-SUFFIX,tiktokv.com,TikTok
+HOST-SUFFIX,tiktokcdn.com,TikTok
+HOST-SUFFIX,tiktokcdn-us.com,TikTok
+HOST-SUFFIX,musically.com,TikTok
+HOST-SUFFIX,musical.ly,TikTok
+HOST-SUFFIX,byteoversea.com,TikTok
+HOST-SUFFIX,ibytedtos.com,TikTok
+HOST-SUFFIX,tik-tokapi.com,TikTok
+HOST-SUFFIX,ttlivecdn.com,TikTok
