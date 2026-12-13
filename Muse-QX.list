@@ -1,0 +1,14 @@
+# NAME: Muse
+# Quantumult X 分流规则（由 Loon 版 Muse.list 转换，2026-12-13）
+# 用法：圈X -> 分流 -> 引用 -> 粘贴链接导入，策略选美国节点，放到 AI 规则上面
+# 注意：含 facebook.com / instagram.com 等登录相关域名，会一并走所选策略
+HOST-SUFFIX,muse.ai,Muse
+HOST-SUFFIX,meta.ai,Muse
+HOST-SUFFIX,meta.com,Muse
+HOST-SUFFIX,metaaivm.com,Muse
+HOST-SUFFIX,metaaiusercontent.com,Muse
+HOST-SUFFIX,facebook.com,Muse
+HOST-SUFFIX,fbcdn.net,Muse
+HOST-SUFFIX,cdninstagram.com,Muse
+HOST-SUFFIX,instagram.com,Muse
+HOST-KEYWORD,muse-spark,Muse

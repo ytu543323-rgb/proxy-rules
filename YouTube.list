@@ -1,0 +1,14 @@
+# YouTube 分流 · Quantumult X
+# 用法：Quantumult X -> 分流 -> 引用 -> 粘贴本文件 raw 链接，策略选你的代理策略组
+# 说明：文件里策略名 YouTube 只是默认，导入时可改成你自己的策略组
+HOST-SUFFIX,youtube.com,YouTube
+HOST-SUFFIX,youtu.be,YouTube
+HOST-SUFFIX,youtube-nocookie.com,YouTube
+HOST-SUFFIX,ytimg.com,YouTube
+HOST-SUFFIX,googlevideo.com,YouTube
+HOST-SUFFIX,ggpht.com,YouTube
+HOST,youtubei.googleapis.com,YouTube
+HOST,youtube.googleapis.com,YouTube
+HOST,youtubeembeddedplayer.googleapis.com,YouTube
+HOST,yt3.googleusercontent.com,YouTube
+HOST-KEYWORD,googlevideo,YouTube

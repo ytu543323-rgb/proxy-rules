@@ -1,0 +1,76 @@
+#!name = 51吃瓜去广告
+#!desc = 去掉 51吃瓜网（51cg1.com）首页和文章页的广告：首页弹窗、浮标广告、列表广告、底部 banner、底部 APP 下载条，文章页顶部横幅、顶部文字按钮、底部广告、底部图标广告、“下载app / 福利导航”推广块。需开启 MitM（51cg1.com）。
+#!author = 小明（Egern 原版），Muse 重写为 Loon 版
+#!system = iOS,iPadOS
+#!loon_version = 3.0.0
+#!tag = 去广告, 51吃瓜
+#!homepage = https://github.com/ytu543323-rgb/proxy-rules
+
+# v6（2026-12-06，换新文件名防缓存）：
+# - 脚本按 Loon 原生格式重写：$response.body / $done({body})，$request.url 判断，
+#   只处理网页 HTML，图片、视频、CSS、JS 等一律原样放过。
+# - 关键修复：pic.ksfwni.cn 是正文图片和广告图共用的图床，整域拦截会把所有
+#   正文图片一起拦掉（这就是图片刷不出来的原因），已从拦截列表删掉；
+#   广告图只靠删 HTML 里的广告块来去掉，不靠拦图床。
+# - 只做去广告，不解锁任何付费内容；不动正文、视频、图片和 18+ 年龄确认，
+#   不动本站备用地址（51cge34.com / cg51.com / cgicg16.com / cgicg17.com）
+#   和“回家的路PDF / 官方TG群”。
+# 使用前须在 Loon 里安装并信任 MitM 证书，否则脚本不生效。
+
+[Rule]
+# 广告落地域名兜底拦截（会轮换，以脚本为主）
+DOMAIN-SUFFIX, rpsjz341.com, REJECT
+DOMAIN-SUFFIX, xuvpt465.com, REJECT
+DOMAIN-SUFFIX, 731.7310087.cc, REJECT
+DOMAIN-SUFFIX, 68275063.com, REJECT
+DOMAIN-SUFFIX, 30165736.com, REJECT
+DOMAIN-SUFFIX, 12061115.com, REJECT
+DOMAIN-SUFFIX, 275x.2750459.cc, REJECT
+DOMAIN-SUFFIX, 72162838.com, REJECT
+DOMAIN-SUFFIX, 651a.3676744.cc, REJECT
+DOMAIN-SUFFIX, am179.zyrcihx.me, REJECT
+DOMAIN-SUFFIX, pk785.b0gkbly.cc, REJECT
+DOMAIN-SUFFIX, ws5787.edxpg29.vip, REJECT
+DOMAIN-SUFFIX, 391a.3910213.cc, REJECT
+DOMAIN-SUFFIX, er3223.d97l00o.vip, REJECT
+DOMAIN-SUFFIX, yjkhjgcfdsghgh8yr9tb.qpwoeirutylaksj.cc, REJECT
+DOMAIN-SUFFIX, bjf51uer.ysdmkni.cn, REJECT
+DOMAIN-SUFFIX, zc74gs.com, REJECT
+DOMAIN-SUFFIX, rxdyvyla.com, REJECT
+DOMAIN-SUFFIX, gaosthkky.com, REJECT
+DOMAIN-SUFFIX, rrfizawe.cc, REJECT
+DOMAIN-SUFFIX, 51luoliao32.com, REJECT
+DOMAIN-SUFFIX, nuwuoxnwk.com, REJECT
+DOMAIN-SUFFIX, rsndghkrvrhybiswwqpmxjixni.com, REJECT
+DOMAIN-SUFFIX, avongdnim.cc, REJECT
+DOMAIN-SUFFIX, 51av31.com, REJECT
+DOMAIN-SUFFIX, ccgzflsmelqphqqqqjeryytevh.com, REJECT
+DOMAIN-SUFFIX, lanmeijsv.top, REJECT
+DOMAIN-SUFFIX, 7u9kwd.com, REJECT
+DOMAIN-SUFFIX, pk186r6m.com, REJECT
+DOMAIN-SUFFIX, avmftran.cc, REJECT
+DOMAIN-SUFFIX, lfkgskrf.cc, REJECT
+DOMAIN-SUFFIX, 7isz4r.com, REJECT
+DOMAIN-SUFFIX, qqjdrlvd.cc, REJECT
+DOMAIN-SUFFIX, lkmvxv.cn, REJECT
+DOMAIN-SUFFIX, xydlcllvk.cc, REJECT
+DOMAIN-SUFFIX, rtkygbdmaeckammjhauiujfloh.com, REJECT
+DOMAIN-SUFFIX, duhgkvivguvfgvrwwmrmotvilm.com, REJECT
+DOMAIN-SUFFIX, hgdja12.com, REJECT
+DOMAIN-SUFFIX, hgguaju.cn, REJECT
+DOMAIN-SUFFIX, adiaviphprbplntkyptulbcgmf.com, REJECT
+DOMAIN-SUFFIX, iieglsxu.cc, REJECT
+DOMAIN-SUFFIX, mkoirhqbrucluvskyhdytnilfk.com, REJECT
+DOMAIN-SUFFIX, rxcmp1mqex.com, REJECT
+DOMAIN-SUFFIX, pbnvhqiipqfvwrpasipdtinwso.com, REJECT
+DOMAIN-SUFFIX, pn1cw4.com, REJECT
+DOMAIN-SUFFIX, ltktpixw.cc, REJECT
+DOMAIN-SUFFIX, qiqrhguet.cc, REJECT
+DOMAIN-SUFFIX, tlfsdmmg.cc, REJECT
+
+[Script]
+# 响应脚本：在返回前去掉 HTML 里的广告块，不动正文、视频、图片和 18+ 年龄确认
+http-response ^https://51cg1\.com/ script-path=https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/51cg-adblock-v5.js, requires-body=true, timeout=30, tag=51吃瓜去广告
+
+[Mitm]
+hostname = 51cg1.com

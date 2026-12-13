@@ -1,0 +1,9 @@
+# Twitter / X 分流 · Quantumult X
+# 用法：Quantumult X -> 分流 -> 引用 -> 粘贴本文件 raw 链接，策略选你的代理策略组
+# 说明：文件里策略名 Twitter 只是默认，导入时可改成你自己的策略组
+HOST-SUFFIX,twitter.com,Twitter
+HOST-SUFFIX,x.com,Twitter
+HOST-SUFFIX,twimg.com,Twitter
+HOST-SUFFIX,t.co,Twitter
+HOST-SUFFIX,twitter.co,Twitter
+HOST-SUFFIX,ads-twitter.com,Twitter

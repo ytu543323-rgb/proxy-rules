@@ -1,0 +1,37 @@
+#!name = 锅圈食汇签到与积分任务
+#!desc = 每天 08:20 自动签到 + 做可领取的积分任务（逛一逛、领取类），带“自动任务”和“抓取凭证”两个开关。先打开锅圈小程序的会员或任务中心抓一次登录凭证，之后自动运行。用你自己的账号，只替你点本来手动点的签到和任务。
+#!author = 怎么肥事（原脚本），Muse 转 Loon 格式
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!tag = 签到, 锅圈食汇
+
+# 说明：
+# - 由 Quantumult X 版 GQSH.js 转换：原脚本逻辑不变，
+#   脚本头加了兼容垫片，把圈X 的 $task/$prefs/$notify
+#   映射到 Loon 的接口。脚本存放在本仓库（GQSH.js）。
+# - 两个开关在插件详情页里：“自动任务”管每天 08:20 的
+#   定时签到和积分任务，“抓取凭证”管打开小程序时抓登录
+#   凭证，可以单独开、单独关。
+# - 开关用的是 Loon 3.5.1(983) 起的新版 Script 语法，
+#   Loon 版本太旧会不认，请先更新 Loon 再导入。
+# - 需要 MitM：只对 apigw.zzgqsh.com 一个域名。
+#   Loon → 配置 → MitM，确认已开启并信任了 MitM 证书。
+# - 先用步骤：导入插件 → 打开微信里的锅圈食汇小程序 →
+#   进会员或任务中心，看到“登录凭证已保存”通知 →
+#   之后每天 08:20 自动运行，也可以手动运行插件里的
+#   定时任务先试一次。
+# - 如果通知说“登录已失效”，重新打开小程序进一次
+#   会员页面刷新凭证即可。
+# - 入群、社群、下单、订阅类任务脚本不会做，会在通知
+#   里提示有几项需要手动操作。
+
+[Argument]
+autoTask = switch,true,type=boolean,tag=自动任务,desc=关掉后不再每天 08:20 自动签到做任务，抓凭证仍可用
+capture = switch,true,type=boolean,tag=抓取凭证,desc=关掉后打开小程序不再抓登录凭证，定时任务仍可用
+
+[Script]
+request if ${url} ~= /^https:\/\/apigw\.zzgqsh\.com\/mapp\/req\/customer\.(signInList|taskGroup)/ then script("https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/GQSH.js") with enable=${capture}, tag="锅圈食汇-抓凭证"
+cron "20 8 * * *" then script("https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/GQSH.js") with enable=${autoTask}, timeout=300, tag="锅圈签到与积分任务"
+
+[Mitm]
+hostname = apigw.zzgqsh.com

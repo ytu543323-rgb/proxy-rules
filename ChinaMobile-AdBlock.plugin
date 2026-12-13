@@ -1,0 +1,33 @@
+#!name = 中国移动去广告
+#!desc = 拦截中国移动 App 的广告 SDK 与埋点上报，无需 MitM，只做去广告，不动查话费、充值等业务功能。
+#!author = Muse
+#!system = iOS,iPadOS
+#!loon_version = 3.0.0
+#!tag = 去广告, 中国移动
+
+# 说明：
+# - 纯规则版，不用 MitM、不用脚本，装上就能用，风险最低。
+# - 能拦住的是广告 SDK 和埋点上报的网络请求；App 首页轮播、开屏等
+#   是业务接口里直接返回的内容，纯规则拦不掉，想彻底清掉需要
+#   带 MitM + 脚本的完整版插件。
+# - 如果某项业务打不开，先把插件关掉再试，确认是规则误伤再告诉我。
+
+[Rule]
+# 中国移动自有埋点 / APM / 广告上报
+DOMAIN-SUFFIX, cmicapm.com, REJECT
+DOMAIN-SUFFIX, dc.cmicapm.com, REJECT
+DOMAIN-SUFFIX, jiguang.coc.10086.cn, REJECT
+DOMAIN-SUFFIX, uba.cmft.com.cn, REJECT
+DOMAIN-SUFFIX, yxfk.market.chinamobile.com, REJECT
+DOMAIN-SUFFIX, uem.migu.cn, REJECT
+DOMAIN-SUFFIX, da.mmarket.com, REJECT
+DOMAIN-SUFFIX, dfp.cmft.com.cn, REJECT
+DOMAIN-SUFFIX, mtm.online-cmcc.cn, REJECT
+
+# 开屏广告聚合 SDK：MCloud、腾讯优量汇、字节穿山甲
+DOMAIN, ad.mcloud.139.com, REJECT
+DOMAIN-SUFFIX, gdt.qq.com, REJECT
+DOMAIN-SUFFIX, e.qq.com, REJECT
+DOMAIN-SUFFIX, pangolin-sdk-toutiao.com, REJECT
+DOMAIN-SUFFIX, pglstatp-toutiao.com, REJECT
+DOMAIN-SUFFIX, bytegoofy.com, REJECT

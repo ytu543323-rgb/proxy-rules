@@ -1,0 +1,52 @@
+#!name = 钉钉去广告
+#!desc = v1：纯规则 + 一条开屏图重写，拦截钉钉的开屏广告和广告/统计 SDK 请求，不动消息、打卡、审批等办公功能。
+#!author = Muse（开屏规则来自 fmz200/wool_scripts 奶思合集，感谢 zzzzzz 分享）
+#!system = iOS,iPadOS
+#!loon_version = 3.0.0
+#!tag = 去广告, 钉钉
+
+# 说明：
+# - 钉钉的广告分两类：一类是第三方广告/统计 SDK 的请求，用下面
+#   的纯 [Rule] 拦截，不用 MitM；一类是开屏大图，走阿里 CDN
+#   gw.alicdn.com / img.alicdn.com，用 [Rewrite] 里那条社区规则
+#   按图片尺寸拦截（只拦 800x500 以上的大图，误杀少），需要
+#   MitM 这两个域名。
+# - 开屏规则来源：fmz200/wool_scripts 奶思广告拦截合集
+#   （2026-11-11 更新），原文注明“误杀少 解决阿里系的开屏
+#   目前测试咸鱼/钉钉”。
+# - 只去广告，不解锁任何付费功能。钉钉官方的去广告是钉钉 365
+#   会员权益，需要就去 App 里开通，这个插件不碰。
+# - 纯规则去不掉 App 内业务接口返回的推广内容（如首页运营位、
+#   发现页推荐），那是业务数据，不是第三方广告请求。
+# - 钉钉是办公应用：如果消息、打卡、审批、文件、音视频会议
+#   出现异常，立刻停用本插件并告诉我，我来排查是哪条规则误杀。
+
+[Rule]
+# 友盟统计（阿里系统计 SDK，只做数据上报，不影响功能）
+DOMAIN-SUFFIX,umeng.com,REJECT
+DOMAIN-SUFFIX,umengcloud.com,REJECT
+# 阿里广告交易平台 Tanx / 阿里广告 SDK
+DOMAIN-SUFFIX,atanx.alicdn.com,REJECT
+DOMAIN-SUFFIX,atanx2.alicdn.com,REJECT
+DOMAIN-SUFFIX,gma.alicdn.com,REJECT
+DOMAIN-SUFFIX,aecpm.alicdn.com,REJECT
+DOMAIN-SUFFIX,afp.alicdn.com,REJECT
+DOMAIN-SUFFIX,afpmm.alicdn.com,REJECT
+# 阿里统计
+DOMAIN-SUFFIX,mmstat.com,REJECT
+# 穿山甲广告 SDK（部分内置广告用）
+DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,bytegoofy.com,REJECT
+# 腾讯广点通广告 SDK
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,e.qq.com,REJECT
+
+[Rewrite]
+# 阿里系开屏大图：只拦 imgextra 下尺寸在 800x500 以上的大图，
+# 正常头像、小图、文件预览不在这个尺寸段，不会被误杀
+^https?:\/\/(gw|img)\.alicdn\.com\/imgextra\/.+\/[\w!]+\d+-\d+-.+-\b([8-9]\d{2,}|[1-9]\d{3,})\b-\b([5-9]\d{2,}|[1-9]\d{3,})\b url reject-dict
+
+[Mitm]
+hostname = gw.alicdn.com, img.alicdn.com

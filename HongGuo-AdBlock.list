@@ -1,0 +1,25 @@
+# 红果短剧去广告 · Quantumult X 分流规则
+# 来源：HongGuo Lite 拦截清单（穿山甲 Pangle 广告 SDK + 广告签名域 + 埋点）
+# 用法：Quantumult X -> 分流 -> 引用 -> 粘贴本文件 raw 链接，策略选 Reject
+# 注意：放最上面，别让 snssdk.com 这类宽泛 DIRECT 规则抢先放行
+# 不需要 MitM，不做 VIP 解锁
+# 穿山甲 / Pangle SDK
+host-keyword, pangolin, reject
+host-suffix, pglstatp-toutiao.com, reject
+host-suffix, pglstatp-toutiao-b.com, reject
+# 广告素材签名域
+host-keyword, -ad-sign.byteimg.com, reject
+# 广告跳转
+host-suffix, zlink.ugsdk.cn, reject
+# 字节广告 API 子域（只拦带 ads 前缀的，不碰主域）
+host-suffix, ads3-normal.zijieapi.com, reject
+host-suffix, ads5-normal.zijieapi.com, reject
+# 埋点 / 上报（如果金币/签到异常，先注释掉这一段）
+host-suffix, mon.toutiaocloud.net, reject
+host-suffix, mon.toutiaocloud.com, reject
+host-suffix, i.snssdk.com, reject
+host-suffix, i-lq.snssdk.com, reject
+host-suffix, is.snssdk.com, reject
+host-suffix, is-lq.snssdk.com, reject
+host-suffix, applog.fqnovel.com, reject
+host-keyword, -misc.fqnovel.com, reject
