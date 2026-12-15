@@ -32,6 +32,7 @@
 | 名称 | 说明 | Raw 链接 | jsDelivr 镜像 |
 | --- | --- | --- | --- |
 | Muse | muse.ai / meta.ai 等走美国节点，放在 AI 规则上面 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/Muse.list) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/Muse.list) |
+| PCDN 拦截 | 拦截 B 站 PCDN 上传域名，策略选 REJECT | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/PCDN-Block.list) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/PCDN-Block.list) |
 
 ## Quantumult X 分流规则
 
