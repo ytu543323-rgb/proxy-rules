@@ -24,6 +24,7 @@
 | 钉钉去广告 | 拦截广告 SDK 与开屏图 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/DingTalk-AdBlock.plugin) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/DingTalk-AdBlock.plugin) |
 | 一点万象自动签到 | 每日 00:01 自动签到，带自动签到/抓取参数开关 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/MixcSignin.plugin) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/MixcSignin.plugin) |
 | 锅圈食汇签到与积分任务 | 每日 08:20 自动签到+积分任务，带自动任务/抓取凭证开关 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/GQSH.plugin) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/GQSH.plugin) |
+| Apple News 双语翻译 | 去广告+中英双语对照，参数可调 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/AppleNewsBilingual.plugin) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/AppleNewsBilingual.plugin) |
 
 ## Loon 分流规则
 

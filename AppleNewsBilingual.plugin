@@ -1,0 +1,50 @@
+#!name = Hey News！Apple News 双语翻译
+#!desc = v3 转 Loon：去除 Apple News 信息流与文章内动态广告，默认走微软翻译在原生排版内生成中英双语对照（保留超链接与首字下沉）。插件详情页可切换繁体中文、翻译引擎、翻译出口策略和译文样式。
+#!author = Hey-sayiwanna（原模块），Muse 转 Loon 格式
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!tag = Apple News, 双语翻译, 去广告
+
+# 说明：
+# - 由 Surge 模块 AppleNewsBilingual.sgmodule 转换。
+#   原脚本本身已原生兼容 Loon，转换只做了插件格式适配：
+#   规则策略 REJECT-NO-DROP 改为 Loon 插件的 REJECT，
+#   去掉 Surge 专属的 pre-matching，脚本参数改成
+#   Loon 的 [Argument] 开关/输入框。
+# - 脚本地址直接用的原作者 GitHub raw 链接，没有另外存一份。
+# - 需要 MitM：只对 c.apple.news 一个域名。
+#   Loon → 配置 → MitM，确认已开启并信任了 MitM 证书。
+# - Apple News 在中国大陆不可用，需要外区 Apple 账号
+#   并把 App Store 地区切到支持的地区才能用。
+# - 翻译走微软（失败自动切谷歌）或谷歌（失败自动切微软），
+#   翻译请求需要能连上对应服务，谷歌引擎需要走代理节点。
+# - 参数说明：
+#   繁体中文：关=简体中文（默认），开=繁体中文
+#   翻译引擎：microsoft（默认）或 google
+#   翻译出口策略：跟随规则（默认），或填策略组名如 美国手动节点
+#   译文样式：双语精排（默认）、双语原样、双语空行、仅译文
+
+[Argument]
+trad = switch,false,type=boolean,tag=繁体中文,desc=关=翻译为简体中文，开=翻译为繁体中文
+engine = input,microsoft,tag=翻译引擎,desc=microsoft=微软优先失败切谷歌，google=谷歌优先失败切微软
+policy = input,跟随规则,tag=翻译出口策略,desc=默认跟随规则，如需指定策略组直接填名字
+style = input,双语精排,tag=译文样式,desc=双语精排/双语原样/双语空行/仅译文
+
+[Rule]
+DOMAIN-SUFFIX,iadsdk.apple.com,REJECT
+DOMAIN,iadcontent.apple.com,REJECT
+DOMAIN,iadmoo.apple.com,REJECT
+DOMAIN,iadworkbench.apple.com,REJECT
+DOMAIN-SUFFIX,iad.apple.com,REJECT
+DOMAIN-SUFFIX,iad-apple.com,REJECT
+DOMAIN-SUFFIX,advp.apple.com,REJECT
+DOMAIN-SUFFIX,qwapi.com,REJECT
+DOMAIN,qwapi.apple.com,REJECT
+DOMAIN,banners.itunes.apple.com,REJECT
+AND,((DOMAIN,c.apple.news),(PROTOCOL,QUIC)),REJECT
+
+[Script]
+response if ${url} ~= /^https?:\/\/c\.apple\.news\/(?:(?!AgEk)AgE[A-Za-z0-9_-]+|P\/1\/[^/?#]+\/imgfile(?:\?|$))/ then script("https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/AppleNews/AppleNewsBilingual.v3.js") with requires_body=true, binary_body_mode=true, timeout=15, tag="Apple News 双语翻译"
+
+[Mitm]
+hostname = c.apple.news
