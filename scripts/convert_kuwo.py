@@ -10,6 +10,7 @@ import sys
 
 SOURCE = Path("upstream/kuwo.sgmodule")
 TARGET = Path("kuwo.plugin")
+LOCAL_SCRIPT_URL = "https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/kuwo.js"
 
 def split_sections(text):
     meta = {}
@@ -68,7 +69,11 @@ def convert_script(lines):
             raise ValueError(f"无法转换 Script 规则: {line}")
         tag, pattern, script, requires_body, timeout = m.groups()
         timeout = timeout or "60"
-        output.append(f'http-response {pattern} script-path={script}, requires-body={requires_body}, timeout={timeout}, tag={tag.strip()}')
+        # Keep the original script URL in the upstream module as the source of truth.
+        # The generated plugin uses the synchronized copy in this repository.
+        if not script.startswith("https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/Kuwo/kuwo.js"):
+            raise ValueError(f"上游脚本地址发生变化，需人工确认: {script}")
+        output.append(f'http-response {pattern} script-path={LOCAL_SCRIPT_URL}, requires-body={requires_body}, timeout={timeout}, tag={tag.strip()}')
     return output
 
 def main():
