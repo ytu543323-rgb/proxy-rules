@@ -45,6 +45,8 @@ def convert_map_local(lines):
         if not m:
             raise ValueError(f"无法转换 Map Local 规则: {line}")
         pattern, data_type, data, status, headers = m.groups()
+        # Normalize the malformed escaped slash currently present in the upstream URL.
+        pattern = pattern.replace(r"kuwopay\vip-tab", r"kuwopay/vip-tab")
         if data is None:
             raise ValueError(f"Map Local 规则缺少内联 data，暂不自动转换: {line}")
         if data_type not in ("text", "json", "plain", "html", "javascript", "css"):
