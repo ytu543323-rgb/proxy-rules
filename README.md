@@ -27,6 +27,7 @@
 | Apple News 双语翻译 | 去广告+中英双语对照，参数可调 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/AppleNewsBilingual.plugin) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/AppleNewsBilingual.plugin) |
 | 拼多多打卡 | 每日 08:18 自动打卡，带自动打卡/抓取凭证开关 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/PDDDK.plugin) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/PDDDK.plugin) |
 | YouTube 自动增强 | 去广告、自动最高画质、Shorts 过滤、简体字幕翻译 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/YouTubeEnhance.plugin) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/YouTubeEnhance.plugin) |
+| 酷我音乐增强 | 解锁会员权限、支持切换音质（最高无损）；由 GitHub Actions 定时同步作者源配置 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/kuwo.plugin) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/kuwo.plugin) |
 
 ## Loon 分流规则
 
