@@ -30,8 +30,8 @@ autoTask = switch,true,type=boolean,tag=自动任务,desc=关掉后不再每天 
 capture = switch,true,type=boolean,tag=抓取凭证,desc=关掉后打开小程序不再抓登录凭证，定时任务仍可用
 
 [Script]
-request if ${url} ~= /^https:\/\/apigw\.zzgqsh\.com\/mapp\/req\/customer\.(signInList|taskGroup)/ then script("https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/GQSH.js") with enable=${capture}, tag="锅圈食汇-抓凭证"
-cron "20 8 * * *" then script("https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/GQSH.js") with enable=${autoTask}, timeout=300, tag="锅圈签到与积分任务"
+request if ${url} ~= /^https:\/\/apigw\.zzgqsh\.com\/mapp\/req\/customer\.(signInList|taskGroup)/ then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/GQSH.js") with enable=${capture}, tag="锅圈食汇-抓凭证"
+cron "20 8 * * *" then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/GQSH.js") with enable=${autoTask}, timeout=300, tag="锅圈签到与积分任务"
 
 [Mitm]
 hostname = apigw.zzgqsh.com

@@ -1,8 +1,7 @@
-// 拼多多打卡 Loon 版
-// 由 ZenmoFeiShi/Qx 的 pdddk.js（Quantumult X 版）转换，逻辑未改，
+// Loon 版：由 Quantumult X 脚本转换，逻辑未改，
 // 只加了一层兼容垫片：$task.fetch -> $httpClient，
 // $prefs -> $persistentStore，$notify -> $notification.post。
-// 原作者 TG@ZenMoFiShi，转换 Muse。
+// 由仓库自动同步机制生成，请勿手动编辑本文件。
 (function () {
   if (typeof $task === "undefined") {
     globalThis.$task = {

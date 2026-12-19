@@ -21,15 +21,15 @@
 # - 先用步骤：导入插件 → 打开一点万象 App → 进签到页，看到
 #   “参数已捕获”通知 → 之后每天 00:01 自动签到。
 #   如果通知说“登录态失效”，就再打开 App 进一次签到页刷新参数。
-# - 脚本地址直接用的原作者 GitHub raw 链接，没有另外存一份。
+# - 脚本已存到本仓库（MixcSignin.js），由自动同步机制跟随原作者更新。
 
 [Argument]
 autoSignin = switch,true,type=boolean,tag=自动签到,desc=关掉后不再每天自动签到，抓参数仍可用，随时可以再打开
 capture = switch,true,type=boolean,tag=抓取参数,desc=关掉后打开 App 进签到页不再抓参数，定时签到仍可用
 
 [Script]
-request if ${url} ~= /^https?:\/\/app\.mixcapp\.com\/mixc\/gateway/ then script("https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/mixc_signin.js") with enable=${capture}, requires_body=true, tag="一点万象签到-抓参数"
-cron "1 0 * * *" then script("https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/mixc_signin.js") with enable=${autoSignin}, timeout=300, tag="一点万象签到"
+request if ${url} ~= /^https?:\/\/app\.mixcapp\.com\/mixc\/gateway/ then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/MixcSignin.js") with enable=${capture}, requires_body=true, tag="一点万象签到-抓参数"
+cron "1 0 * * *" then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/MixcSignin.js") with enable=${autoSignin}, timeout=300, tag="一点万象签到"
 
 [Mitm]
 hostname = app.mixcapp.com

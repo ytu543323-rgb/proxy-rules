@@ -11,7 +11,7 @@
 #   规则策略 REJECT-NO-DROP 改为 Loon 插件的 REJECT，
 #   去掉 Surge 专属的 pre-matching，脚本参数改成
 #   Loon 的 [Argument] 开关/输入框。
-# - 脚本地址直接用的原作者 GitHub raw 链接，没有另外存一份。
+# - 脚本已存到本仓库（AppleNewsBilingual.js），由自动同步机制跟随原作者更新。
 # - 需要 MitM：只对 c.apple.news 一个域名。
 #   Loon → 配置 → MitM，确认已开启并信任了 MitM 证书。
 # - Apple News 在中国大陆不可用，需要外区 Apple 账号
@@ -44,7 +44,7 @@ DOMAIN,banners.itunes.apple.com,REJECT
 AND,((DOMAIN,c.apple.news),(PROTOCOL,QUIC)),REJECT
 
 [Script]
-response if ${url} ~= /^https?:\/\/c\.apple\.news\/(?:(?!AgEk)AgE[A-Za-z0-9_-]+|P\/1\/[^/?#]+\/imgfile(?:\?|$))/ then script("https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/AppleNews/AppleNewsBilingual.v3.js") with requires_body=true, binary_body_mode=true, timeout=15, tag="Apple News 双语翻译"
+response if ${url} ~= /^https?:\/\/c\.apple\.news\/(?:(?!AgEk)AgE[A-Za-z0-9_-]+|P\/1\/[^/?#]+\/imgfile(?:\?|$))/ then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/AppleNewsBilingual.js", {${trad}, ${engine}, ${policy}, ${style}}) with requires_body=true, binary_body_mode=true, timeout=15, tag="Apple News 双语翻译"
 
 [Mitm]
 hostname = c.apple.news
