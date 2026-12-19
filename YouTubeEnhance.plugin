@@ -1,0 +1,34 @@
+#!name = YouTube 自动增强
+#!desc = 去广告、自动最高画质、Shorts 与首页推荐过滤、原生简体字幕与独立翻译
+#!author = TG@ZenMoFiShi（原模块），Muse 转 Loon 格式
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!tag = YouTube, 去广告, 画质, 字幕
+
+# 说明：
+# - 由 Quantumult X 的 Youtube.snippet 转换，脚本逻辑未改，
+#   只加了兼容垫片（$task/$prefs/$notify 转 Loon 接口），
+#   三个脚本存在本仓库里。
+# - 需要 MitM：*.googlevideo.com、www.youtube.com、
+#   m.youtube.com、s.youtube.com、youtubei.googleapis.com，
+#   导入时允许。MitM 域名较多，只在用 YouTube 时影响，
+#   不用时可以在插件列表里关掉。
+# - YouTube 流量要走能正常打开的节点（美国等），
+#   香港节点打不开 YouTube 时插件也不会生效。
+
+[Rewrite]
+^https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads).+?&ctier=L(&.+?),ctier,(.+) url 302 https://$1$2$3
+^https?:\/\/[\w-]+\.googlevideo\.com\/(?!(dclk_video_ads|videoplayback\?|initplayback(?:\?|$))).+[?&]oad(?:=|&|$) url reject-200
+^https?:\/\/(www|s)\.youtube\.com\/api\/stats\/ads url reject-200
+^https?:\/\/(www|s)\.youtube\.com\/(pagead|ptracking) url reject-200
+^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?adcontext url reject-200
+^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?.*)?$ url reject-200
+
+[Script]
+request if ${url} ~= /^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/log_event(?:\?.*)?$/ then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/yt-auto-header.js") with tag="YouTube 增强-请求头"
+request if ${url} ~= /^https?:\/\/(youtubei\.googleapis\.com\/youtubei\/v1\/player|[\w-]+\.googlevideo\.com\/(initplayback|videoplayback))(?:\?.*)?$/ then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/yt-auto-request.js") with requires_body=true, tag="YouTube 增强-请求"
+response if ${url} ~= /^https?:\/\/(youtubei\.googleapis\.com\/youtubei\/v1\/(navigation\/resolve_url|browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|offline\/get_download_action|get_watch|config|log_event)|[\w-]+\.googlevideo\.com\/initplayback)(?:\?.*)?$/ then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/yt-auto-response.js") with requires_body=true, tag="YouTube 增强-响应"
+response if ${url} ~= /^https?:\/\/(?:(?:www|m)\.)?youtube\.com\/api\/timedtext\?(?:.*&)?ytqx_translate=zh-Hans(?:&|$)/ then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/yt-auto-response.js") with requires_body=true, tag="YouTube 增强-字幕翻译"
+
+[Mitm]
+hostname = *.googlevideo.com, www.youtube.com, m.youtube.com, s.youtube.com, youtubei.googleapis.com
