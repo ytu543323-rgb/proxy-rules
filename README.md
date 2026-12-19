@@ -27,6 +27,7 @@
 | Apple News 双语翻译 | 去广告+中英双语对照，参数可调 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/AppleNewsBilingual.plugin) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/AppleNewsBilingual.plugin) |
 | 拼多多打卡 | 每日 08:18 自动打卡，带自动打卡/抓取凭证开关 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/PDDDK.plugin) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/PDDDK.plugin) |
 | YouTube 自动增强 | 去广告、自动最高画质、Shorts 过滤、简体字幕翻译 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/YouTubeEnhance.plugin) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/YouTubeEnhance.plugin) |
+| 酷我音乐增强 | 解锁会员权限、支持切换音质（最高无损）；每 6 小时同步作者源模块与脚本 | [导入](https://raw.githubusercontent.com/ytu543323-rgb/proxy-rules/main/kuwo.plugin) | [导入](https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/kuwo.plugin) |
 
 ## Loon 分流规则
 
@@ -57,4 +58,4 @@
 - 去广告类插件只做广告拦截，不解锁会员、不绕过付费。
 - GitHub 分流规则源自 MagicRule；一点万象签到脚本源自 ZenmoFeiShi/Qx；51吃瓜去广告由 Egern 配置转换。
 - jsDelivr 有缓存，文件刚更新时镜像可能延迟几分钟到几小时。
-- 所有插件只引用本仓库自己的地址；上游脚本由 GitHub Actions 每天自动同步（tools/sync_upstream.py），上游改名或删库不影响订阅。
+- 酷我音乐插件订阅地址与脚本文件均托管在本仓库；GitHub Actions 每 6 小时检查并同步作者的 Surge 模块和 JS 脚本，转换成功后更新本仓库 Raw 文件。Loon 只需订阅本仓库的 `kuwo.plugin`。
