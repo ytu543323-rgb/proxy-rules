@@ -1,6 +1,11 @@
 name: Sync Kuwo Loon Plugin
 
 on:
+  push:
+    paths:
+      - ".github/workflows/sync-kuwo-plugin.yml"
+      - "scripts/convert_kuwo.py"
+      - "kuwo.plugin"
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
