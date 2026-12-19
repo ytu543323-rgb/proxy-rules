@@ -6,6 +6,7 @@ on:
       - ".github/workflows/sync-kuwo-plugin.yml"
       - "scripts/convert_kuwo.py"
       - "kuwo.plugin"
+      - "kuwo.js"
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
@@ -41,17 +42,23 @@ jobs:
             "https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/Kuwo/kuwo.sgmodule" \
             --output upstream/kuwo.sgmodule
 
+      - name: Fetch author's latest Kuwo script
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/Kuwo/kuwo.js" \
+            --output kuwo.js
+
       - name: Convert to native Loon plugin
         run: python scripts/convert_kuwo.py
 
       - name: Commit updates when changed
         run: |
-          if git diff --quiet -- kuwo.plugin; then
+          if git diff --quiet -- kuwo.plugin kuwo.js; then
             echo "No upstream changes; plugin is already current."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add kuwo.plugin
+          git add kuwo.plugin kuwo.js
           git commit -m "chore: sync Kuwo Loon plugin from upstream"
           git push
