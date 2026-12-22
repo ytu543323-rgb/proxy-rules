@@ -1,0 +1,33 @@
+#!name = 中国移动签到
+#!desc = 自动抓取凭证，每日 08:05 自动签到，带自动签到/抓取凭证开关。导入后打开中国移动 App 或微信小程序签到页抓取凭证。
+#!author = TG@ZenMoFiShi（原脚本），Muse 转 Loon 格式
+#!system = iOS,iPadOS
+#!loon_version = 3.5.1(983)
+#!tag = 中国移动, 签到
+
+# 说明：
+# - 由 Quantumult X 的 cmcc-sign.snippet 转换，脚本逻辑未改，
+#   只加了兼容垫片（$task/$prefs/$notify 转 Loon 接口）。
+# - 需要 MitM：wx.10086.cn、client.app.coc.10086.cn
+#   两个域名，导入时允许。
+# - 用法：导入后打开中国移动 App 登录，或微信打开
+#   中国移动小程序签到页，收到抓取成功通知后，
+#   每天 08:05 自动签到并通知结果。
+# - 凭证只存在你手机本地，不上传任何地方。
+# - 如果通知提示凭证失效，重新打开 App/小程序刷新一次。
+
+[Argument]
+autoTask = switch,true,type=boolean,tag=自动签到,desc=每天 08:05 自动签到
+capture = switch,true,type=boolean,tag=抓取凭证,desc=打开中国移动 App/小程序时自动抓取凭证
+
+[Script]
+request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\// then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/CMCCSign.js") with enable=${capture}, tag="中国移动签到抓取凭证"
+response if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdhub\/qwhdmark\// then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/CMCCSign.js") with enable=${capture}, tag="中国移动签到抓取凭证"
+request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin/ then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/CMCCSign.js") with enable=${capture}, requires_body=true, tag="中国移动签到抓取凭证"
+response if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin/ then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/CMCCSign.js") with enable=${capture}, requires_body=true, tag="中国移动签到抓取凭证"
+request if ${url} ~= /^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin/ then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/CMCCSign.js") with enable=${capture}, requires_body=true, tag="中国移动签到抓取凭证"
+response if ${url} ~= /^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin/ then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/CMCCSign.js") with enable=${capture}, requires_body=true, tag="中国移动签到抓取凭证"
+cron "5 8 * * *" then script("https://cdn.jsdelivr.net/gh/ytu543323-rgb/proxy-rules@main/CMCCSign.js") with enable=${autoTask}, tag="中国移动签到"
+
+[Mitm]
+hostname = wx.10086.cn, client.app.coc.10086.cn

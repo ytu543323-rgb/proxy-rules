@@ -45,6 +45,7 @@ SOURCES = [
     ("https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/AppleNews/AppleNewsBilingual.v3.js", "AppleNewsBilingual.js", False),
     ("https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/GQSH.js", "GQSH.js", True),
     ("https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/pdddk.js", "PDDDK.js", True),
+    ("https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/cmcc_sign.js", "CMCCSign.js", True),
     ("https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/yt-auto-header.js", "yt-auto-header.js", True),
     ("https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/yt-auto-request.js", "yt-auto-request.js", True),
     ("https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/yt-auto-response.js", "yt-auto-response.js", True),
